@@ -1499,12 +1499,23 @@ body.ck-edit-mode [data-ck]:not([data-ck-attr]) {
   }
 }
 
-/* ===== ウェルカムサブタイトル ===== */
+/* ===== ウェルカム見出し行 ===== */
+.welcome-heading-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.welcome-heading-row .page-heading {
+  margin: 0;
+  white-space: nowrap;
+}
 .welcome-sub {
-  font-size: 14px;
+  font-size: 13px;
   color: #6c84c4;
   font-weight: bold;
-  margin: -10px 0 18px;
+  margin: 0;
   letter-spacing: 0.5px;
 }
 
