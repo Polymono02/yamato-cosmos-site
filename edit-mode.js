@@ -108,19 +108,118 @@
 
   // ===== スライドショー =====
 
+  var MAX_SLIDES = 4;
+
   function attachSlideshowPencil(slideshowEl) {
-    if (slideshowEl.querySelector(".ck-pencil")) return;
+    if (slideshowEl.querySelector(".slideshow-admin-panel")) return;
+
+    var panel = document.createElement("div");
+    panel.className = "slideshow-admin-panel";
+
+    var label = document.createElement("div");
+    label.className = "slideshow-admin-label";
+    label.textContent = "スライドショー管理（最大" + MAX_SLIDES + "枚）";
+
+    var thumbsRow = document.createElement("div");
+    thumbsRow.className = "slideshow-admin-thumbs";
+
+    var addBtn = document.createElement("button");
+    addBtn.className = "slideshow-admin-add";
+    addBtn.type = "button";
+    addBtn.title = "スライドを追加";
+    addBtn.textContent = "＋";
+
+    panel.appendChild(label);
+    panel.appendChild(thumbsRow);
+    panel.appendChild(addBtn);
+    slideshowEl.appendChild(panel);
+
+    function refreshPanel() {
+      thumbsRow.innerHTML = "";
+      var slides = Array.from(slideshowEl.querySelectorAll(".slide"));
+      slides.forEach(function (slide, idx) {
+        var thumb = buildThumb(slide, idx, slides, refreshPanel, slideshowEl);
+        thumbsRow.appendChild(thumb);
+      });
+      addBtn.disabled = slides.length >= MAX_SLIDES;
+    }
+
+    addBtn.addEventListener("click", function () {
+      var slides = slideshowEl.querySelectorAll(".slide");
+      if (slides.length >= MAX_SLIDES) return;
+      var input = makeFileInput(function (file) {
+        readAndUpload(file, function (newPath) {
+          var img = document.createElement("img");
+          img.className = "slide";
+          img.src = newPath;
+          img.setAttribute("data-slide-path", newPath);
+          img.alt = "スライド";
+          var dotsWrap = slideshowEl.querySelector(".slideshow-dots");
+          slideshowEl.insertBefore(img, dotsWrap || panel);
+          slideshowEl.dispatchEvent(new CustomEvent("slideshow-reinit"));
+          refreshPanel();
+          markDirty();
+        });
+      });
+      input.click();
+    });
+
+    refreshPanel();
+  }
+
+  function buildThumb(slide, idx, allSlides, refresh, slideshowEl) {
+    var thumb = document.createElement("div");
+    thumb.className = "slideshow-admin-thumb";
+
+    var img = document.createElement("img");
+    img.src = slide.src;
+
+    var overlay = document.createElement("div");
+    overlay.className = "thumb-overlay";
+
+    // 変更ボタン
+    var changeBtn = document.createElement("button");
+    changeBtn.className = "thumb-btn";
+    changeBtn.type = "button";
+    changeBtn.title = "写真を変更";
+    changeBtn.textContent = "✏️";
     var fileInput = makeFileInput(function (file) {
       readAndUpload(file, function (newPath) {
-        var active = slideshowEl.querySelector(".slide.is-active") || slideshowEl.querySelector(".slide");
-        if (active) { active.src = newPath; active.setAttribute("data-slide-path", newPath); }
+        slide.src = newPath;
+        slide.setAttribute("data-slide-path", newPath);
+        img.src = newPath;
         markDirty();
       });
     });
-    var pencil = makePencilButton("表示中の写真を変更", function () { fileInput.click(); });
-    pencil.classList.add("ck-pencil-image");
-    slideshowEl.appendChild(pencil);
-    slideshowEl.appendChild(fileInput);
+    changeBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      fileInput.click();
+    });
+    thumb.appendChild(fileInput);
+
+    // 削除ボタン（1枚の場合は削除不可）
+    var delBtn = document.createElement("button");
+    delBtn.className = "thumb-btn";
+    delBtn.type = "button";
+    delBtn.title = "削除";
+    delBtn.textContent = "✕";
+    delBtn.style.color = "#d33";
+    if (allSlides.length <= 1) delBtn.disabled = true;
+    delBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (allSlides.length <= 1) return;
+      if (!confirm("このスライドを削除しますか？")) return;
+      slide.remove();
+      slideshowEl.dispatchEvent(new CustomEvent("slideshow-reinit"));
+      refresh();
+      markDirty();
+    });
+
+    overlay.appendChild(changeBtn);
+    overlay.appendChild(delBtn);
+    thumb.appendChild(img);
+    thumb.appendChild(overlay);
+    return thumb;
   }
 
   // ===== 設置事例ギャラリー =====
