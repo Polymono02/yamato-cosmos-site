@@ -790,24 +790,22 @@ a.contact-button:hover {
     gap: 8px;
   }
 
-  /* ナビバー */
+  /* ナビバー: 横スクロール1行 */
   .nav-bar ul {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
+    flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
   .nav-bar ul::-webkit-scrollbar { display: none; }
-  .nav-bar li a {
-    padding: 8px 6px;
-    font-size: 10px;
-    flex-direction: column;
-    gap: 2px;
-    text-align: center;
+  .nav-bar li {
+    flex-shrink: 0;
   }
-  .nav-bar li a .nav-icon {
-    font-size: 16px;
+  .nav-bar li a {
+    padding: 9px 12px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
   /* ヒーロー */
