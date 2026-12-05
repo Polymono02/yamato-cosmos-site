@@ -1530,6 +1530,13 @@ body.ck-edit-mode [data-ck]:not([data-ck-attr]) {
   color: #ee5a36;
 }
 
+.feature-img {
+  width: 100%;
+  border-radius: 6px;
+  margin: 12px 0 4px;
+  display: block;
+}
+
 /* ===== ハンバーガーメニュー ===== */
 .nav-hamburger {
   display: none;
