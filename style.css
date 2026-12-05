@@ -1055,6 +1055,45 @@ body.ck-edit-mode [data-ck]:not([data-ck-attr]) {
   margin-left: 110px;
 }
 
+/* ===== 会社の歴史 スクロールアニメーション ===== */
+#history-timeline::before {
+  height: 0;
+  transition: height 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#history-timeline.ht-line-on::before {
+  height: 100%;
+}
+
+.ht-item.ht-anim .ht-year-col {
+  opacity: 0;
+  transform: translateX(-28px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.ht-item.ht-anim .ht-dot {
+  opacity: 0;
+  transform: scale(0.1);
+  transition: opacity 0.35s ease 0.22s,
+              transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.22s;
+}
+.ht-item.ht-anim .ht-body {
+  opacity: 0;
+  transform: translateX(28px);
+  transition: opacity 0.5s ease 0.35s, transform 0.5s ease 0.35s;
+}
+
+.ht-item.ht-anim.ht-visible .ht-year-col {
+  opacity: 1;
+  transform: translateX(0);
+}
+.ht-item.ht-anim.ht-visible .ht-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+.ht-item.ht-anim.ht-visible .ht-body {
+  opacity: 1;
+  transform: translateX(0);
+}
+
 /* ===== お願いバナー ===== */
 .request-banner-bg {
   background: linear-gradient(135deg, #fff8e8 0%, #fff3d6 100%);

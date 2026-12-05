@@ -193,6 +193,39 @@
         renderEquipmentList(data.equipment.items);
       }
 
+      // 会社の歴史タイムライン スクロールアニメーション
+      (function () {
+        var tl = document.getElementById("history-timeline");
+        if (!tl || !("IntersectionObserver" in window)) return;
+        // 編集モード中はスキップ
+        if (document.body.classList.contains("ck-edit-mode")) return;
+
+        // 縦ラインを伸ばす
+        var lineObs = new IntersectionObserver(function (entries) {
+          if (entries[0].isIntersecting) {
+            tl.classList.add("ht-line-on");
+            lineObs.disconnect();
+          }
+        }, { threshold: 0.05 });
+        lineObs.observe(tl);
+
+        // 各アイテムをフェードイン
+        var items = tl.querySelectorAll(".ht-item");
+        var itemObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("ht-visible");
+              itemObs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.2 });
+
+        items.forEach(function (item) {
+          item.classList.add("ht-anim");
+          itemObs.observe(item);
+        });
+      })();
+
       document.dispatchEvent(new CustomEvent("content-loaded"));
     })
     .catch(function (err) {
