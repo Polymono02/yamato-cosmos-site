@@ -35,19 +35,25 @@
       }
 
       function updateProgress() {
+        var activeFill = null;
         segs.forEach(function (seg, i) {
           var fill = seg.querySelector(".slideshow-progress-fill");
+          seg.classList.remove("is-active");
           fill.style.transition = "none";
           fill.style.width = "0%";
-          seg.classList.remove("is-active");
-
           if (i === current) {
             seg.classList.add("is-active");
-            void fill.offsetWidth;
-            fill.style.transition = "width " + INTERVAL_MS + "ms linear";
-            fill.style.width = "100%";
+            activeFill = fill;
           }
         });
+        if (activeFill) {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              activeFill.style.transition = "width " + INTERVAL_MS + "ms linear";
+              activeFill.style.width = "100%";
+            });
+          });
+        }
       }
 
       var current = 0;
