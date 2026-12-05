@@ -1355,3 +1355,36 @@ body.ck-edit-mode [data-ck]:not([data-ck-attr]) {
   border: 1px dashed #a9b6dc;
   min-height: 120px;
 }
+
+/* ===== ページ読み込みフェードイン ===== */
+@keyframes sa-page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-wrap {
+  animation: sa-page-in 0.45s ease both;
+}
+
+/* ===== スクロールアニメーション ===== */
+.sa-ready {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.sa-ready.sa-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.products-item.sa-ready,
+.eq-card.sa-ready,
+.icon-card.sa-ready,
+.banner-card.sa-ready {
+  transform: translateY(18px) scale(0.97);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.products-item.sa-ready.sa-visible,
+.eq-card.sa-ready.sa-visible,
+.icon-card.sa-ready.sa-visible,
+.banner-card.sa-ready.sa-visible {
+  transform: translateY(0) scale(1);
+}
