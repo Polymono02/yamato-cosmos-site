@@ -708,9 +708,210 @@
     fileInput.style.display = "none";
     fileInput.addEventListener("change", function () {
       var file = fileInput.files[0];
-      if (file) onFile(file);
+      fileInput.value = "";
+      if (!file) return;
+      showCropModal(file, function (result) {
+        onFile(result);
+      });
     });
     return fileInput;
+  }
+
+  // ===== 切り取りモーダル =====
+
+  function showCropModal(file, onDone) {
+    var objectUrl = URL.createObjectURL(file);
+
+    var modal = document.createElement("div");
+    modal.className = "ck-crop-modal";
+
+    var inner = document.createElement("div");
+    inner.className = "ck-crop-inner";
+
+    var title = document.createElement("div");
+    title.className = "ck-crop-title";
+    title.textContent = "写真の切り取り（範囲をドラッグで調整）";
+
+    var container = document.createElement("div");
+    container.className = "ck-crop-container";
+
+    var img = document.createElement("img");
+    img.className = "ck-crop-img";
+    img.src = objectUrl;
+
+    var cropBoxEl = document.createElement("div");
+    cropBoxEl.className = "ck-crop-box";
+
+    ["nw","n","ne","e","se","s","sw","w"].forEach(function (dir) {
+      var h = document.createElement("div");
+      h.className = "ck-crop-handle ck-crop-" + dir;
+      h.dataset.handle = dir;
+      cropBoxEl.appendChild(h);
+    });
+
+    container.appendChild(img);
+    container.appendChild(cropBoxEl);
+
+    var actions = document.createElement("div");
+    actions.className = "ck-crop-actions";
+
+    var cancelBtn = document.createElement("button");
+    cancelBtn.className = "ck-crop-cancel";
+    cancelBtn.type = "button";
+    cancelBtn.textContent = "キャンセル";
+
+    var skipBtn = document.createElement("button");
+    skipBtn.className = "ck-crop-skip";
+    skipBtn.type = "button";
+    skipBtn.textContent = "そのまま使う";
+
+    var confirmBtn = document.createElement("button");
+    confirmBtn.className = "ck-crop-confirm";
+    confirmBtn.type = "button";
+    confirmBtn.textContent = "この範囲で切り取る";
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(skipBtn);
+    actions.appendChild(confirmBtn);
+
+    inner.appendChild(title);
+    inner.appendChild(container);
+    inner.appendChild(actions);
+    modal.appendChild(inner);
+    document.body.appendChild(modal);
+
+    var crop = { x: 0, y: 0, w: 0, h: 0 };
+    var displayW = 0, displayH = 0;
+    var MIN_SIZE = 40;
+
+    img.onload = function () {
+      var maxW = Math.min(window.innerWidth * 0.88, 760);
+      var maxH = Math.min(window.innerHeight * 0.68, 520);
+      var aspect = img.naturalWidth / img.naturalHeight;
+
+      if (img.naturalWidth <= maxW && img.naturalHeight <= maxH) {
+        displayW = img.naturalWidth;
+        displayH = img.naturalHeight;
+      } else if (aspect > maxW / maxH) {
+        displayW = maxW;
+        displayH = maxW / aspect;
+      } else {
+        displayH = maxH;
+        displayW = maxH * aspect;
+      }
+
+      img.style.width = displayW + "px";
+      img.style.height = displayH + "px";
+      container.style.width = displayW + "px";
+      container.style.height = displayH + "px";
+
+      crop = { x: 0, y: 0, w: displayW, h: displayH };
+      updateBox();
+    };
+
+    function updateBox() {
+      cropBoxEl.style.left = crop.x + "px";
+      cropBoxEl.style.top = crop.y + "px";
+      cropBoxEl.style.width = crop.w + "px";
+      cropBoxEl.style.height = crop.h + "px";
+    }
+
+    var state = null; // { type:"move"|"resize", dir, startX, startY, startCrop }
+
+    function getPoint(e) {
+      if (e.touches) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    function onStart(e) {
+      var dir = e.target.dataset && e.target.dataset.handle;
+      var pt = getPoint(e);
+      e.preventDefault();
+      state = {
+        type: dir ? "resize" : "move",
+        dir: dir || "",
+        startX: pt.x,
+        startY: pt.y,
+        startCrop: { x: crop.x, y: crop.y, w: crop.w, h: crop.h }
+      };
+    }
+
+    function onMove(e) {
+      if (!state) return;
+      e.preventDefault();
+      var pt = getPoint(e);
+      var dx = pt.x - state.startX;
+      var dy = pt.y - state.startY;
+      var sc = state.startCrop;
+      var nx = sc.x, ny = sc.y, nw = sc.w, nh = sc.h;
+
+      if (state.type === "move") {
+        nx = Math.max(0, Math.min(displayW - nw, sc.x + dx));
+        ny = Math.max(0, Math.min(displayH - nh, sc.y + dy));
+      } else {
+        var d = state.dir;
+        if (d.indexOf("e") >= 0) nw = Math.max(MIN_SIZE, Math.min(displayW - nx, sc.w + dx));
+        if (d.indexOf("s") >= 0) nh = Math.max(MIN_SIZE, Math.min(displayH - ny, sc.h + dy));
+        if (d.indexOf("w") >= 0) {
+          var r = sc.x + sc.w;
+          nx = Math.max(0, Math.min(r - MIN_SIZE, sc.x + dx));
+          nw = r - nx;
+        }
+        if (d.indexOf("n") >= 0) {
+          var b = sc.y + sc.h;
+          ny = Math.max(0, Math.min(b - MIN_SIZE, sc.y + dy));
+          nh = b - ny;
+        }
+      }
+
+      crop = { x: nx, y: ny, w: nw, h: nh };
+      updateBox();
+    }
+
+    function onEnd() { state = null; }
+
+    cropBoxEl.addEventListener("pointerdown", onStart);
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onEnd);
+
+    function cleanup() {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onEnd);
+      URL.revokeObjectURL(objectUrl);
+      modal.remove();
+    }
+
+    cancelBtn.addEventListener("click", function () {
+      cleanup();
+      // onDone は呼ばない（キャンセル）
+    });
+
+    skipBtn.addEventListener("click", function () {
+      cleanup();
+      onDone(file);
+    });
+
+    confirmBtn.addEventListener("click", function () {
+      var scaleX = img.naturalWidth / displayW;
+      var scaleY = img.naturalHeight / displayH;
+      var cx = Math.round(crop.x * scaleX);
+      var cy = Math.round(crop.y * scaleY);
+      var cw = Math.round(crop.w * scaleX);
+      var ch = Math.round(crop.h * scaleY);
+      cw = Math.min(cw, img.naturalWidth - cx);
+      ch = Math.min(ch, img.naturalHeight - cy);
+
+      var canvas = document.createElement("canvas");
+      canvas.width = cw;
+      canvas.height = ch;
+      canvas.getContext("2d").drawImage(img, cx, cy, cw, ch, 0, 0, cw, ch);
+
+      canvas.toBlob(function (blob) {
+        cleanup();
+        var ext = file.name.match(/\.([^.]+)$/) ? ".jpg" : ".jpg";
+        onDone(new File([blob], file.name.replace(/\.[^.]+$/, "") + ext, { type: "image/jpeg" }));
+      }, "image/jpeg", 0.92);
+    });
   }
 
   function makePencilButton(title, onClick) {

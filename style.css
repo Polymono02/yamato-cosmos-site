@@ -1,5 +1,115 @@
 @charset "UTF-8";
 
+/* ===== 切り取りモーダル ===== */
+.ck-crop-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.78);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ck-crop-inner {
+  background: #1a1f35;
+  border-radius: 10px;
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 92vw;
+}
+
+.ck-crop-title {
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.ck-crop-container {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ck-crop-img {
+  display: block;
+}
+
+.ck-crop-box {
+  position: absolute;
+  cursor: move;
+  box-shadow: 0 0 0 9999px rgba(0,0,0,0.52);
+  border: 2px solid rgba(255,255,255,0.9);
+  box-sizing: border-box;
+  touch-action: none;
+}
+
+.ck-crop-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.22) 1px, transparent 1px);
+  background-size: 33.33% 33.33%;
+  pointer-events: none;
+}
+
+.ck-crop-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.25);
+  border-radius: 2px;
+  touch-action: none;
+}
+
+.ck-crop-nw { top: -7px;  left: -7px;  cursor: nw-resize; }
+.ck-crop-ne { top: -7px;  right: -7px; cursor: ne-resize; }
+.ck-crop-sw { bottom: -7px; left: -7px;  cursor: sw-resize; }
+.ck-crop-se { bottom: -7px; right: -7px; cursor: se-resize; }
+.ck-crop-n  { top: -7px;  left: 50%; transform: translateX(-50%); cursor: n-resize; }
+.ck-crop-s  { bottom: -7px; left: 50%; transform: translateX(-50%); cursor: s-resize; }
+.ck-crop-e  { right: -7px; top: 50%; transform: translateY(-50%); cursor: e-resize; }
+.ck-crop-w  { left: -7px;  top: 50%; transform: translateY(-50%); cursor: w-resize; }
+
+.ck-crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ck-crop-actions button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+}
+
+.ck-crop-cancel {
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.75);
+  border: 1px solid rgba(255,255,255,0.2) !important;
+}
+
+.ck-crop-skip {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+.ck-crop-confirm {
+  background: #4a63a8;
+  color: #fff;
+}
+
 * {
   box-sizing: border-box;
 }
