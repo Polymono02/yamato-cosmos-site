@@ -37,16 +37,13 @@
       function updateProgress() {
         segs.forEach(function (seg, i) {
           var fill = seg.querySelector(".slideshow-progress-fill");
-          // まずトランジションなしで幅リセット
           fill.style.transition = "none";
-          fill.style.width = i < current ? "100%" : "0%";
-          seg.classList.remove("is-active", "is-done");
+          fill.style.width = "0%";
+          seg.classList.remove("is-active");
 
-          if (i < current) {
-            seg.classList.add("is-done");
-          } else if (i === current) {
+          if (i === current) {
             seg.classList.add("is-active");
-            void fill.offsetWidth; // reflow で確実にリセット
+            void fill.offsetWidth;
             fill.style.transition = "width " + INTERVAL_MS + "ms linear";
             fill.style.width = "100%";
           }
