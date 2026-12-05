@@ -14,6 +14,10 @@
         var attr = el.getAttribute("data-ck-attr");
         if (attr) {
           el.setAttribute(attr, value);
+        } else if (el.tagName === "P" && value.indexOf("\n") !== -1) {
+          el.innerHTML = value.split("\n").map(function(line) {
+            return line.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+          }).join("<br>");
         } else {
           el.textContent = value;
         }

@@ -1442,6 +1442,30 @@ body.ck-edit-mode [data-ck]:not([data-ck-attr]) {
   min-height: 120px;
 }
 
+/* ===== ウェルカムサブタイトル ===== */
+.welcome-sub {
+  font-size: 14px;
+  color: #6c84c4;
+  font-weight: bold;
+  margin: -10px 0 18px;
+  letter-spacing: 0.5px;
+}
+
+/* ===== 特集セクション ===== */
+.feature-section {
+  background: linear-gradient(135deg, #f0f4ff 0%, #e8edf8 100%);
+  border-left: 4px solid #6c84c4;
+  border-radius: 8px;
+  padding: 24px 28px;
+  margin: 32px 0;
+}
+.feature-section .page-heading {
+  margin-top: 0;
+}
+.feature-section .sub-heading {
+  color: #ee5a36;
+}
+
 /* ===== ページ読み込みフェードイン ===== */
 @keyframes sa-page-in {
   from { opacity: 0; transform: translateY(10px); }
