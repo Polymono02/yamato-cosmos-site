@@ -160,7 +160,7 @@
           refreshPanel();
           markDirty();
         });
-      });
+      }, getSlideshowAspect());
       input.click();
     });
 
@@ -190,7 +190,7 @@
         img.src = newPath;
         markDirty();
       });
-    });
+    }, getSlideshowAspect());
     changeBtn.addEventListener("click", function (e) {
       e.stopPropagation();
       fileInput.click();
@@ -701,7 +701,7 @@
 
   // ===== 共通ユーティリティ =====
 
-  function makeFileInput(onFile) {
+  function makeFileInput(onFile, aspectRatio) {
     var fileInput = document.createElement("input");
     fileInput.type = "file";
     fileInput.accept = "image/*";
@@ -710,16 +710,21 @@
       var file = fileInput.files[0];
       fileInput.value = "";
       if (!file) return;
-      showCropModal(file, function (result) {
+      showCropModal(file, aspectRatio || null, function (result) {
         onFile(result);
       });
     });
     return fileInput;
   }
 
+  function getSlideshowAspect() {
+    var el = document.getElementById("hero-slideshow");
+    return el ? el.clientWidth / el.clientHeight : null;
+  }
+
   // ===== 切り取りモーダル =====
 
-  function showCropModal(file, onDone) {
+  function showCropModal(file, aspectRatio, onDone) {
     var objectUrl = URL.createObjectURL(file);
 
     var modal = document.createElement("div");
@@ -787,17 +792,17 @@
     img.onload = function () {
       var maxW = Math.min(window.innerWidth * 0.88, 760);
       var maxH = Math.min(window.innerHeight * 0.68, 520);
-      var aspect = img.naturalWidth / img.naturalHeight;
+      var imgAspect = img.naturalWidth / img.naturalHeight;
 
       if (img.naturalWidth <= maxW && img.naturalHeight <= maxH) {
         displayW = img.naturalWidth;
         displayH = img.naturalHeight;
-      } else if (aspect > maxW / maxH) {
+      } else if (imgAspect > maxW / maxH) {
         displayW = maxW;
-        displayH = maxW / aspect;
+        displayH = maxW / imgAspect;
       } else {
         displayH = maxH;
-        displayW = maxH * aspect;
+        displayW = maxH * imgAspect;
       }
 
       img.style.width = displayW + "px";
@@ -805,7 +810,18 @@
       container.style.width = displayW + "px";
       container.style.height = displayH + "px";
 
-      crop = { x: 0, y: 0, w: displayW, h: displayH };
+      // アスペクト比が指定されている場合は自動でフィットさせる
+      if (aspectRatio) {
+        var cw = displayW;
+        var ch = displayW / aspectRatio;
+        if (ch > displayH) {
+          ch = displayH;
+          cw = displayH * aspectRatio;
+        }
+        crop = { x: (displayW - cw) / 2, y: (displayH - ch) / 2, w: cw, h: ch };
+      } else {
+        crop = { x: 0, y: 0, w: displayW, h: displayH };
+      }
       updateBox();
     };
 
@@ -850,6 +866,7 @@
         ny = Math.max(0, Math.min(displayH - nh, sc.y + dy));
       } else {
         var d = state.dir;
+        // 幅・高さを先に計算
         if (d.indexOf("e") >= 0) nw = Math.max(MIN_SIZE, Math.min(displayW - nx, sc.w + dx));
         if (d.indexOf("s") >= 0) nh = Math.max(MIN_SIZE, Math.min(displayH - ny, sc.h + dy));
         if (d.indexOf("w") >= 0) {
@@ -861,6 +878,32 @@
           var b = sc.y + sc.h;
           ny = Math.max(0, Math.min(b - MIN_SIZE, sc.y + dy));
           nh = b - ny;
+        }
+
+        // アスペクト比ロック：幅を基準に高さを合わせる
+        if (aspectRatio) {
+          if (d === "n" || d === "s") {
+            // 上下ドラッグ → 高さ基準で幅を計算
+            nw = nh * aspectRatio;
+            if (nw > displayW) { nw = displayW; nh = nw / aspectRatio; }
+            nx = sc.x + (sc.w - nw) / 2;
+            if (nx < 0) { nx = 0; nw = Math.min(displayW, nh * aspectRatio); }
+          } else {
+            // 横・斜めドラッグ → 幅基準で高さを計算
+            nh = nw / aspectRatio;
+            if (nh > displayH) { nh = displayH; nw = nh * aspectRatio; }
+            if (d.indexOf("n") < 0) {
+              // 下方向：ny固定
+            } else {
+              ny = sc.y + sc.h - nh;
+              if (ny < 0) { ny = 0; nh = Math.min(displayH, nw / aspectRatio); }
+            }
+          }
+          // 右端・下端からはみ出し防止
+          if (nx + nw > displayW) { nw = displayW - nx; nh = nw / aspectRatio; }
+          if (ny + nh > displayH) { nh = displayH - ny; nw = nh * aspectRatio; }
+          nx = Math.max(0, nx);
+          ny = Math.max(0, ny);
         }
       }
 
