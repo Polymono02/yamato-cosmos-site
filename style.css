@@ -1459,9 +1459,9 @@ body.ck-edit-mode [data-ck]:not([data-ck-attr]) {
 }
 
 .tagline-deco {
-  color: #6c84c4;
-  opacity: 0.6;
-  width: 60px;
+  color: #3a6b3a;
+  opacity: 0.75;
+  width: 72px;
   flex-shrink: 0;
 }
 
