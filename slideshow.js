@@ -39,13 +39,12 @@
           var fill = seg.querySelector(".slideshow-progress-fill");
           seg.classList.remove("is-active", "is-done");
           fill.style.animation = "none";
-          fill.style.width = "";
+          fill.style.width = i < current ? "100%" : "0%";
           if (i < current) {
             seg.classList.add("is-done");
-            fill.style.width = "100%";
           } else if (i === current) {
             seg.classList.add("is-active");
-            fill.offsetHeight; // reflow
+            void fill.offsetWidth; // force reflow → アニメーションリスタート
             fill.style.animation = "progress-fill " + INTERVAL_MS + "ms linear forwards";
           }
         });

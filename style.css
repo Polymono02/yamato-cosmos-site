@@ -369,9 +369,9 @@ a:hover {
 
 .slideshow-progress-seg {
   flex: 1;
-  height: 3px;
+  height: 4px;
   border-radius: 2px;
-  background: rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.35);
   overflow: hidden;
   cursor: pointer;
 }
@@ -379,7 +379,7 @@ a:hover {
 .slideshow-progress-fill {
   height: 100%;
   width: 0%;
-  background: #ffffff;
+  background: #6c84c4;
   border-radius: 2px;
 }
 
