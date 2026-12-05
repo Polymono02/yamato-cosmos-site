@@ -1460,15 +1460,15 @@ body.ck-edit-mode [data-ck]:not([data-ck-attr]) {
 
 .tagline-deco {
   width: 72px;
-  height: 44px;
+  height: 40px;
   flex-shrink: 0;
   object-fit: contain;
-  object-position: center bottom;
+  object-position: center center;
+  align-self: center;
 }
 
 .tagline-deco--flip {
-  transform: scaleX(-1);
-  object-position: center bottom;
+  transform: none;
 }
 
 .tagline-text {
