@@ -37,15 +37,18 @@
       function updateProgress() {
         segs.forEach(function (seg, i) {
           var fill = seg.querySelector(".slideshow-progress-fill");
-          seg.classList.remove("is-active", "is-done");
-          fill.style.animation = "none";
+          // まずトランジションなしで幅リセット
+          fill.style.transition = "none";
           fill.style.width = i < current ? "100%" : "0%";
+          seg.classList.remove("is-active", "is-done");
+
           if (i < current) {
             seg.classList.add("is-done");
           } else if (i === current) {
             seg.classList.add("is-active");
-            void fill.offsetWidth; // force reflow → アニメーションリスタート
-            fill.style.animation = "progress-fill " + INTERVAL_MS + "ms linear forwards";
+            void fill.offsetWidth; // reflow で確実にリセット
+            fill.style.transition = "width " + INTERVAL_MS + "ms linear";
+            fill.style.width = "100%";
           }
         });
       }

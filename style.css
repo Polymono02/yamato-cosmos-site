@@ -383,10 +383,6 @@ a:hover {
   border-radius: 2px;
 }
 
-@keyframes progress-fill {
-  from { width: 0%; }
-  to   { width: 100%; }
-}
 
 .slideshow-dot {
   width: 10px; height: 10px;
