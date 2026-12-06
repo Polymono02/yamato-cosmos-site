@@ -587,10 +587,8 @@ p {
 .news-heading::before, .news-heading::after { display: none; }
 .news-heading-img {
   display: block;
-  width: 100%;
+  width: auto;
   height: 54px;
-  object-fit: cover;
-  object-position: left center;
   border-radius: 4px;
 }
 .news-list {
