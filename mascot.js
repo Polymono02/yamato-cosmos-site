@@ -5,6 +5,6 @@
   btn.setAttribute("aria-label", "昔のコスモス写真館へ");
   btn.innerHTML =
     '<img src="images/chance-kun.webp" alt="チャンス君" class="mascot-float-img">' +
-    '<span class="mascot-float-label">写真館へ</span>';
+    '<span class="mascot-float-label">写真館はこちら</span>';
   document.body.appendChild(btn);
 })();
