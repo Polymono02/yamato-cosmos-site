@@ -811,7 +811,7 @@ a.contact-button:hover {
   .feature-sub-sp { display: block; color: #555; font-size: 13px; margin: 6px 0 0; }
   .feature-sub-pc { display: none; }
   .feature-body-pc { display: none; }
-  .feature-section .page-heading { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feature-section .page-heading { font-size: 15px; white-space: nowrap; }
   .feature-section { padding: 14px 16px; }
   .top-cta {
     padding: 6px 14px;
