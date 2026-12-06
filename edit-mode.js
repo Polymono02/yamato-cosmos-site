@@ -31,9 +31,9 @@
     var newsList = document.getElementById("news-list");
     if (newsList) enableNewsEditing(newsList);
 
-    // 写真館ギャラリー
-    var galleryGrid = document.getElementById("gallery-grid");
-    if (galleryGrid) enableGalleryEditing(galleryGrid);
+    // 写真館ギャラリー（キャンバス方式）
+    var galleryCanvas = document.getElementById("gallery-canvas");
+    if (galleryCanvas) enableGalleryEditing(galleryCanvas);
   }
 
   // ===== テキスト編集 =====
@@ -743,167 +743,169 @@
     });
   }
 
-  // ===== 写真館ギャラリー管理 =====
+  // ===== 写真館ギャラリー管理（キャンバス方式） =====
 
-  var L_LANDSCAPE = 127 / 89;
-
-  function enableGalleryEditing(grid) {
-    Array.from(grid.querySelectorAll(".gallery-item")).forEach(function (card) {
-      attachGalleryItemControls(card, grid);
+  function enableGalleryEditing(canvas) {
+    // 既存スタンプにコントロールを付ける
+    Array.from(canvas.querySelectorAll(".gallery-stamp")).forEach(function (stamp) {
+      attachStampControls(stamp, canvas);
     });
-    addGalleryAddButton(grid);
+    // FAB ＋ボタン
+    addGalleryFab(canvas);
   }
 
-  function buildGalleryCard(item) {
-    var card = document.createElement("div");
-    card.className = "gallery-item";
-    var frame = document.createElement("div");
-    frame.className = "gallery-item-frame";
+  function buildStamp(photo, x, y, w, locked) {
+    var stamp = document.createElement("div");
+    stamp.className = "gallery-stamp" + (locked ? " gallery-stamp-locked" : "");
+    stamp.style.left = x + "px";
+    stamp.style.top  = y + "px";
+    stamp.style.width = w + "px";
     var img = document.createElement("img");
-    img.src = item.photo || "";
-    img.setAttribute("data-photo-path", item.photo || "");
-    img.alt = item.caption || "";
-    frame.appendChild(img);
-    var cap = document.createElement("div");
-    cap.className = "gallery-item-caption";
-    cap.textContent = item.caption || "";
-    cap.setAttribute("data-gallery-caption", item.caption || "");
-    card.appendChild(frame);
-    card.appendChild(cap);
-    return card;
+    img.src = photo;
+    img.setAttribute("data-photo-path", photo);
+    img.alt = "";
+    stamp.appendChild(img);
+    return stamp;
   }
 
-  function attachGalleryItemControls(card, grid) {
-    var frame = card.querySelector(".gallery-item-frame");
-    var img = card.querySelector("img");
-    var cap = card.querySelector(".gallery-item-caption");
+  function attachStampControls(stamp, canvas) {
+    if (stamp.dataset.stampBound) return;
+    stamp.dataset.stampBound = "1";
 
-    if (frame && !frame.dataset.galleryBound) {
-      frame.dataset.galleryBound = "1";
-      frame.addEventListener("click", function () {
-        fetch(img.src)
-          .then(function (r) { return r.blob(); })
-          .then(function (blob) {
-            var filename = img.src.split("/").pop() || "photo.jpg";
-            var file = new File([blob], filename, { type: blob.type || "image/jpeg" });
-            showCropModal(file, null, function (cropped) {
-              readAndUpload(cropped, function (newPath) {
-                img.src = newPath;
-                img.setAttribute("data-photo-path", newPath);
-                markDirty();
-              });
-            });
-          });
-      });
-    }
+    // ツールバー
+    var toolbar = document.createElement("div");
+    toolbar.className = "gallery-stamp-toolbar";
 
-    if (cap && !cap.querySelector(".ck-pencil")) {
-      attachFieldPencil(cap, "data-gallery-caption", false);
-    }
+    var lockBtn = document.createElement("button");
+    lockBtn.className = "gs-lock-btn";
+    lockBtn.type = "button";
+    lockBtn.textContent = stamp.classList.contains("gallery-stamp-locked") ? "🔒 解除" : "🔓 ロック";
+    lockBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var locked = stamp.classList.toggle("gallery-stamp-locked");
+      lockBtn.textContent = locked ? "🔒 解除" : "🔓 ロック";
+      markDirty();
+    });
 
-    if (!card.querySelector(".gallery-item-admin")) {
-      var adminRow = document.createElement("div");
-      adminRow.className = "gallery-item-admin";
+    var delBtn = document.createElement("button");
+    delBtn.className = "gs-del-btn";
+    delBtn.type = "button";
+    delBtn.textContent = "✕ 削除";
+    delBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (confirm("この写真を削除しますか？")) { stamp.remove(); markDirty(); }
+    });
 
-      var leftBtn = document.createElement("button");
-      leftBtn.type = "button";
-      leftBtn.textContent = "◀";
-      leftBtn.title = "左へ移動";
-      leftBtn.addEventListener("click", function () {
-        var prev = card.previousElementSibling;
-        if (prev && prev.classList.contains("gallery-item")) {
-          grid.insertBefore(card, prev);
-          refreshGalleryAdminButtons(grid);
-          markDirty();
-        }
-      });
+    toolbar.appendChild(lockBtn);
+    toolbar.appendChild(delBtn);
+    stamp.insertBefore(toolbar, stamp.firstChild);
 
-      var rightBtn = document.createElement("button");
-      rightBtn.type = "button";
-      rightBtn.textContent = "▶";
-      rightBtn.title = "右へ移動";
-      rightBtn.addEventListener("click", function () {
-        var next = card.nextElementSibling;
-        if (next && next.classList.contains("gallery-item")) {
-          grid.insertBefore(next, card);
-          refreshGalleryAdminButtons(grid);
-          markDirty();
-        }
-      });
+    // リサイズハンドル
+    var resizeHandle = document.createElement("div");
+    resizeHandle.className = "gallery-stamp-resize";
+    stamp.appendChild(resizeHandle);
 
-      var delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.textContent = "✕ 削除";
-      delBtn.className = "gallery-del-btn";
-      delBtn.addEventListener("click", function () {
-        if (confirm("この写真を削除しますか？")) {
-          card.remove();
-          refreshGalleryAdminButtons(grid);
-          markDirty();
-        }
-      });
+    // ドラッグ（移動）
+    var dragState = null;
+    stamp.addEventListener("pointerdown", function (e) {
+      if (stamp.classList.contains("gallery-stamp-locked")) return;
+      if (e.target === resizeHandle) return;
+      if (e.target.closest(".gallery-stamp-toolbar")) return;
+      e.preventDefault();
+      stamp.setPointerCapture(e.pointerId);
+      var rect = stamp.getBoundingClientRect();
+      var canvasRect = canvas.getBoundingClientRect();
+      dragState = {
+        type: "move",
+        startX: e.clientX,
+        startY: e.clientY,
+        origLeft: rect.left - canvasRect.left,
+        origTop: rect.top - canvasRect.top
+      };
+      stamp.classList.add("dragging");
+    });
 
-      adminRow.appendChild(leftBtn);
-      adminRow.appendChild(rightBtn);
-      adminRow.appendChild(delBtn);
-      card.appendChild(adminRow);
-    }
-  }
+    // リサイズ
+    resizeHandle.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      resizeHandle.setPointerCapture(e.pointerId);
+      dragState = {
+        type: "resize",
+        startX: e.clientX,
+        origW: stamp.offsetWidth
+      };
+    });
 
-  function refreshGalleryAdminButtons(grid) {
-    var cards = Array.from(grid.querySelectorAll(".gallery-item"));
-    cards.forEach(function (card, idx) {
-      var btns = card.querySelectorAll(".gallery-item-admin button");
-      if (btns.length >= 2) {
-        btns[0].disabled = idx === 0;
-        btns[1].disabled = idx === cards.length - 1;
+    stamp.addEventListener("pointermove", function (e) {
+      if (!dragState) return;
+      e.preventDefault();
+      if (dragState.type === "move") {
+        var dx = e.clientX - dragState.startX;
+        var dy = e.clientY - dragState.startY;
+        var newLeft = Math.max(0, dragState.origLeft + dx);
+        var newTop  = Math.max(0, dragState.origTop  + dy);
+        stamp.style.left = newLeft + "px";
+        stamp.style.top  = newTop  + "px";
+      } else if (dragState.type === "resize") {
+        var dw = e.clientX - dragState.startX;
+        var newW = Math.max(60, dragState.origW + dw);
+        stamp.style.width = newW + "px";
       }
     });
+
+    stamp.addEventListener("pointerup", function (e) {
+      if (!dragState) return;
+      dragState = null;
+      stamp.classList.remove("dragging");
+      markDirty();
+    });
   }
 
-  function addGalleryAddButton(grid) {
-    var wrapper = document.createElement("div");
-    wrapper.className = "gallery-add-wrapper";
-    wrapper.style.cssText = "grid-column:1/-1;display:flex;justify-content:center;padding:8px 0;";
-    var addBtn = document.createElement("button");
-    addBtn.className = "ck-add-item";
-    addBtn.type = "button";
-    addBtn.textContent = "＋ 写真を追加";
-    addBtn.addEventListener("click", function () {
-      var fileInput = makeFileInput(function (file) {
+  function addGalleryFab(canvas) {
+    if (canvas.querySelector(".gallery-add-fab")) return;
+    var fab = document.createElement("button");
+    fab.className = "gallery-add-fab";
+    fab.type = "button";
+    fab.title = "写真を追加";
+    fab.textContent = "+";
+    fab.addEventListener("click", function () {
+      var fi = document.createElement("input");
+      fi.type = "file";
+      fi.accept = "image/*";
+      fi.style.display = "none";
+      fi.addEventListener("change", function () {
+        var file = fi.files[0];
+        if (!file) return;
         readAndUpload(file, function (newPath) {
-          var card = buildGalleryCard({ photo: newPath, caption: "" });
-          grid.insertBefore(card, wrapper);
-          attachGalleryItemControls(card, grid);
-          refreshGalleryAdminButtons(grid);
-          var empty = grid.querySelector(".gallery-empty");
-          if (empty) empty.remove();
+          var canvasRect = canvas.getBoundingClientRect();
+          var w = Math.min(240, canvasRect.width * 0.4 || 240);
+          var x = Math.max(0, (canvasRect.width - w) / 2) | 0;
+          var y = 40;
+          var stamp = buildStamp(newPath, x, y, w, false);
+          var hint = canvas.querySelector(".gallery-canvas-hint");
+          if (hint) hint.remove();
+          canvas.appendChild(stamp);
+          attachStampControls(stamp, canvas);
           markDirty();
         });
-      }, null);
-      fileInput.click();
+      });
+      document.body.appendChild(fi);
+      fi.click();
+      fi.addEventListener("change", function () { fi.remove(); }, { once: true });
     });
-    wrapper.appendChild(addBtn);
-    grid.appendChild(wrapper);
+    canvas.appendChild(fab);
   }
 
-  function collectGalleryItems(grid) {
-    return Array.from(grid.querySelectorAll(".gallery-item")).map(function (card) {
-      var img = card.querySelector("img");
-      var cap = card.querySelector(".gallery-item-caption");
-      var captionVal = "";
-      if (cap) {
-        captionVal = cap.getAttribute("data-gallery-caption");
-        if (captionVal === null) {
-          captionVal = Array.from(cap.childNodes)
-            .filter(function (n) { return n.nodeType === Node.TEXT_NODE; })
-            .map(function (n) { return n.textContent; })
-            .join("").trim();
-        }
-      }
+  function collectGalleryItems(canvas) {
+    return Array.from(canvas.querySelectorAll(".gallery-stamp")).map(function (stamp) {
+      var img = stamp.querySelector("img");
       return {
         photo: (img && img.getAttribute("data-photo-path")) || "",
-        caption: captionVal || ""
+        x: parseInt(stamp.style.left, 10) || 0,
+        y: parseInt(stamp.style.top,  10) || 0,
+        w: stamp.offsetWidth || 240,
+        locked: stamp.classList.contains("gallery-stamp-locked")
       };
     });
   }
@@ -1409,10 +1411,10 @@
           contentData.news = collectNewsItems(newsList);
         }
 
-        // 写真館ギャラリー
-        var galleryGrid = document.getElementById("gallery-grid");
-        if (galleryGrid) {
-          contentData.gallery = collectGalleryItems(galleryGrid);
+        // 写真館ギャラリー（キャンバス方式）
+        var galleryCanvas = document.getElementById("gallery-canvas");
+        if (galleryCanvas) {
+          contentData.gallery = collectGalleryItems(galleryCanvas);
         }
 
         return fetch("/.netlify/functions/save-content", {

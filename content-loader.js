@@ -56,31 +56,34 @@
         });
       }
 
-      // 写真館ギャラリー
-      var galleryGrid = document.getElementById("gallery-grid");
-      if (galleryGrid) {
-        galleryGrid.innerHTML = "";
+      // 写真館ギャラリー（キャンバス方式）
+      var galleryCanvas = document.getElementById("gallery-canvas");
+      if (galleryCanvas) {
+        galleryCanvas.innerHTML = "";
         var galleryItems = Array.isArray(data.gallery) ? data.gallery : [];
         if (galleryItems.length === 0) {
-          var empty = document.createElement("div");
-          empty.className = "gallery-empty";
-          empty.textContent = "写真を準備中です。もうしばらくお待ちください。";
-          galleryGrid.appendChild(empty);
+          var hint = document.createElement("div");
+          hint.className = "gallery-canvas-hint";
+          hint.id = "gallery-hint";
+          hint.textContent = "写真を準備中です。";
+          galleryCanvas.appendChild(hint);
         } else {
+          var maxBottom = 0;
           galleryItems.forEach(function (item) {
-            var card = document.createElement("div");
-            card.className = "gallery-item";
+            var stamp = document.createElement("div");
+            stamp.className = "gallery-stamp" + (item.locked ? " gallery-stamp-locked" : "");
+            stamp.style.left = (item.x || 0) + "px";
+            stamp.style.top  = (item.y || 0) + "px";
+            stamp.style.width = (item.w || 240) + "px";
             var img = document.createElement("img");
             img.src = item.photo || "";
             img.setAttribute("data-photo-path", item.photo || "");
-            img.alt = item.caption || "";
-            var cap = document.createElement("div");
-            cap.className = "gallery-item-caption";
-            cap.textContent = item.caption || "";
-            card.appendChild(img);
-            card.appendChild(cap);
-            galleryGrid.appendChild(card);
+            img.alt = "";
+            stamp.appendChild(img);
+            galleryCanvas.appendChild(stamp);
+            maxBottom = Math.max(maxBottom, (item.y || 0) + 300);
           });
+          if (maxBottom > 560) galleryCanvas.style.minHeight = (maxBottom + 60) + "px";
         }
       }
 

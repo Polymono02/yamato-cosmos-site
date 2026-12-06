@@ -157,7 +157,10 @@
   "gallery": [
     {
       "photo": "images/uploads/1796578425164-____________.jpg",
-      "caption": ""
+      "x": 40,
+      "y": 40,
+      "w": 280,
+      "locked": false
     }
   ],
   "slideshow": [
