@@ -788,13 +788,19 @@ a.contact-button:hover {
   .top-bar {
     padding: 6px 12px;
     gap: 4px;
+    background: linear-gradient(135deg, #6c84c4 0%, #4a63a8 100%);
+    border-bottom: 2px solid #3a5298;
+  }
+  .logo-text-main {
+    font-size: 15px;
+    color: #ffffff;
   }
   .logo-img {
     width: 30px;
     height: 30px;
   }
-  .logo-text-main {
-    font-size: 15px;
+  .nav-hamburger {
+    color: #ffffff;
   }
   .top-tel {
     display: none;
@@ -802,6 +808,14 @@ a.contact-button:hover {
   .top-cta {
     padding: 6px 14px;
     font-size: 11px;
+    background: rgba(255,255,255,0.2);
+    color: #ffffff;
+    box-shadow: none;
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+  .top-cta:hover {
+    background: rgba(255,255,255,0.35);
+    color: #ffffff;
   }
   .top-actions {
     gap: 8px;
