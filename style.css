@@ -814,7 +814,7 @@ a.contact-button:hover {
   .feature-body-pc { display: none; }
   .feature-section .page-heading { font-size: 15px; white-space: nowrap; }
   .feature-section { padding: 12px 10px; margin-left: -14px; margin-right: -14px; border-radius: 0; border-left: none; border-right: none; border-top: 2px solid #6c84c4; border-bottom: 2px solid #6c84c4; }
-  .feature-img { border-radius: 2px; }
+  .feature-img { border-radius: 0; width: calc(100% + 20px); margin-left: -10px; margin-right: -10px; }
   .top-cta {
     padding: 6px 14px;
     font-size: 11px;
