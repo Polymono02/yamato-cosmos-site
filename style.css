@@ -577,6 +577,11 @@ p {
 
 /* ===== カード/グリッド ===== */
 /* ===== ニュース ===== */
+.news-heading {
+  font-size: 22px !important;
+  border-bottom: 3px solid #6c84c4 !important;
+  letter-spacing: 2px;
+}
 .news-list {
   list-style: none;
   margin: 0 0 24px;
