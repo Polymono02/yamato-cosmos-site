@@ -28,11 +28,11 @@
   flex-direction: column;
 }
 .gallery-item-frame {
-  aspect-ratio: 127 / 89;
   overflow: hidden;
   background: #e8edf5;
   position: relative;
   cursor: default;
+  line-height: 0;
 }
 /* 編集モード：クリックでクロップ */
 body.ck-edit-mode .gallery-item-frame {
@@ -41,7 +41,7 @@ body.ck-edit-mode .gallery-item-frame {
 body.ck-edit-mode .gallery-item-frame::after {
   content: "✏️ クリックで切り取り編集";
   position: absolute;
-  inset: 0;
+  top: 0; left: 0; right: 0; bottom: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -51,12 +51,12 @@ body.ck-edit-mode .gallery-item-frame::after {
   font-weight: bold;
   opacity: 0;
   transition: opacity 0.18s;
+  pointer-events: none;
 }
 body.ck-edit-mode .gallery-item-frame:hover::after { opacity: 1; }
 .gallery-item-frame img {
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  height: auto;
   display: block;
 }
 .gallery-item-caption {

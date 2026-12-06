@@ -786,7 +786,7 @@
           .then(function (blob) {
             var filename = img.src.split("/").pop() || "photo.jpg";
             var file = new File([blob], filename, { type: blob.type || "image/jpeg" });
-            showCropModal(file, L_LANDSCAPE, function (cropped) {
+            showCropModal(file, null, function (cropped) {
               readAndUpload(cropped, function (newPath) {
                 img.src = newPath;
                 img.setAttribute("data-photo-path", newPath);
@@ -880,7 +880,7 @@
           if (empty) empty.remove();
           markDirty();
         });
-      }, L_LANDSCAPE);
+      }, null);
       fileInput.click();
     });
     wrapper.appendChild(addBtn);
