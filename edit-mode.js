@@ -26,6 +26,10 @@
     // 貸し出し機器一覧
     var eqList = document.getElementById("equipment-list");
     if (eqList) enableEquipmentEditing(eqList);
+
+    // ニュース
+    var newsList = document.getElementById("news-list");
+    if (newsList) enableNewsEditing(newsList);
   }
 
   // ===== テキスト編集 =====
@@ -735,6 +739,99 @@
     });
   }
 
+  // ===== ニュース管理 =====
+
+  var MAX_NEWS = 3;
+
+  function enableNewsEditing(newsList) {
+    renderNewsAdmin(newsList);
+  }
+
+  function renderNewsAdmin(newsList) {
+    // 既存の管理パネルを削除
+    var existing = newsList.parentNode.querySelector(".news-admin-panel");
+    if (existing) existing.remove();
+
+    var panel = document.createElement("div");
+    panel.className = "news-admin-panel";
+    panel.style.cssText = "background:#f0f4ff;border:1px solid #c0cadf;border-radius:6px;padding:12px 16px;margin-bottom:12px;";
+
+    var label = document.createElement("div");
+    label.style.cssText = "font-size:12px;font-weight:bold;color:#2e3f73;margin-bottom:10px;";
+    label.textContent = "ニュース管理（最大" + MAX_NEWS + "件）";
+    panel.appendChild(label);
+
+    // 現在のニュース一覧
+    var items = Array.from(newsList.querySelectorAll(".news-item"));
+    items.forEach(function (item, idx) {
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:8px;align-items:center;margin-bottom:8px;";
+
+      var dateInput = document.createElement("input");
+      dateInput.type = "date";
+      dateInput.value = item.querySelector(".news-date").textContent;
+      dateInput.style.cssText = "border:1px solid #b6c0e0;border-radius:3px;padding:4px 6px;font-size:12px;width:130px;flex-shrink:0;";
+
+      var titleInput = document.createElement("input");
+      titleInput.type = "text";
+      titleInput.value = item.querySelector(".news-title").textContent;
+      titleInput.style.cssText = "border:1px solid #b6c0e0;border-radius:3px;padding:4px 8px;font-size:12px;flex:1;";
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "✕";
+      delBtn.style.cssText = "background:#d33;color:#fff;border:none;border-radius:3px;padding:4px 8px;cursor:pointer;font-size:12px;flex-shrink:0;";
+      delBtn.addEventListener("click", function () {
+        item.remove();
+        renderNewsAdmin(newsList);
+        markDirty();
+      });
+
+      dateInput.addEventListener("input", function () {
+        item.querySelector(".news-date").textContent = dateInput.value;
+        markDirty();
+      });
+      titleInput.addEventListener("input", function () {
+        item.querySelector(".news-title").textContent = titleInput.value;
+        markDirty();
+      });
+
+      row.appendChild(dateInput);
+      row.appendChild(titleInput);
+      row.appendChild(delBtn);
+      panel.appendChild(row);
+    });
+
+    // 追加ボタン
+    if (items.length < MAX_NEWS) {
+      var addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.textContent = "＋ ニュースを追加";
+      addBtn.style.cssText = "background:#6c84c4;color:#fff;border:none;border-radius:3px;padding:5px 12px;font-size:12px;cursor:pointer;margin-top:4px;";
+      addBtn.addEventListener("click", function () {
+        var li = document.createElement("li");
+        li.className = "news-item";
+        var today = new Date().toISOString().slice(0, 10);
+        li.innerHTML = '<span class="news-date">' + today + '</span><span class="news-title">ニュースタイトル</span>';
+        newsList.appendChild(li);
+        renderNewsAdmin(newsList);
+        markDirty();
+      });
+      panel.appendChild(addBtn);
+    }
+
+    newsList.parentNode.insertBefore(panel, newsList);
+  }
+
+  function collectNewsItems(newsList) {
+    return Array.from(newsList.querySelectorAll(".news-item")).map(function (item) {
+      return {
+        date: item.querySelector(".news-date").textContent.trim(),
+        title: item.querySelector(".news-title").textContent.trim()
+      };
+    });
+  }
+
   // ===== 共通ユーティリティ =====
 
   function makeFileInput(onFile, aspectRatio) {
@@ -1134,6 +1231,12 @@
         if (eqList) {
           contentData.equipment = contentData.equipment || {};
           contentData.equipment.items = collectEquipmentItems(eqList);
+        }
+
+        // ニュース
+        var newsList = document.getElementById("news-list");
+        if (newsList) {
+          contentData.news = collectNewsItems(newsList);
         }
 
         return fetch("/.netlify/functions/save-content", {
