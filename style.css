@@ -669,17 +669,17 @@ p {
 
 a.contact-button {
   display: inline-block;
-  background: linear-gradient(135deg, #6c84c4 0%, #4a63a8 100%);
+  background: linear-gradient(135deg, #ff8a5c 0%, #ee5a36 100%);
   color: #ffffff;
   font-weight: bold;
   padding: 12px 32px;
   border-radius: 4px;
   text-decoration: none;
-  box-shadow: 0 3px 8px rgba(40, 60, 120, 0.3);
+  box-shadow: 0 3px 8px rgba(238, 90, 54, 0.35);
 }
 
 a.contact-button:hover {
-  background: linear-gradient(135deg, #5a72b4 0%, #3a5298 100%);
+  background: linear-gradient(135deg, #ee5a36 0%, #d9431e 100%);
   color: #ffffff;
 }
 
