@@ -809,12 +809,12 @@ a.contact-button:hover {
   .welcome-body {
     display: none;
   }
-  .feature-sub-sp { display: block !important; color: #555; font-size: 13px; margin: 6px 0 0; }
+  .feature-sub-sp { display: block !important; color: #555; font-size: 12px; line-height: 1.65; margin: 6px 0 0; }
   .feature-sub-pc { display: block !important; }
   .feature-body-pc { display: none !important; }
   .feature-section .page-heading { font-size: 15px; }
-  .feature-section { padding: 12px 10px; margin-left: -14px; margin-right: -14px; border-radius: 0; border-left: none; border-right: none; border-top: 2px solid #6c84c4; border-bottom: 2px solid #6c84c4; }
-  .feature-img { border-radius: 0; width: calc(100% + 20px); margin-left: -10px; margin-right: -10px; }
+  .feature-section { padding: 10px 6px; margin-left: -14px; margin-right: -14px; border-radius: 0; border-left: none; border-right: none; border-top: 2px solid #6c84c4; border-bottom: 2px solid #6c84c4; }
+  .feature-img { border-radius: 0; width: calc(100% + 12px); margin-left: -6px; margin-right: -6px; }
   .top-cta {
     padding: 6px 14px;
     font-size: 11px;
