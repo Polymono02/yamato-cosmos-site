@@ -805,6 +805,12 @@ a.contact-button:hover {
   .top-tel {
     display: none;
   }
+  .welcome-body {
+    display: none;
+  }
+  .feature-sub-sp { display: block; color: #555; font-size: 13px; margin: 6px 0 0; }
+  .feature-sub-pc { display: none; }
+  .feature-body-pc { display: none; }
   .top-cta {
     padding: 6px 14px;
     font-size: 11px;
@@ -1567,6 +1573,11 @@ body.ck-edit-mode [data-ck]:not([data-ck-attr]) {
   margin: 12px 0 4px;
   display: block;
 }
+
+/* スマホ専用/PC専用 切り替え */
+.feature-sub-sp { display: none; }
+.feature-sub-pc { display: block; }
+.feature-body-pc { display: block; }
 
 /* ===== ハンバーガーメニュー ===== */
 .nav-hamburger {
