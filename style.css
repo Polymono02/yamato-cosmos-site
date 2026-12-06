@@ -578,35 +578,18 @@ p {
 /* ===== カード/グリッド ===== */
 /* ===== ニュース ===== */
 .news-heading {
-  font-size: 26px !important;
-  font-style: italic;
-  font-weight: 900;
-  color: #fff !important;
-  background: linear-gradient(to right, #0a1a6e 0%, #1a4aab 30%, #4a7dd4 60%, rgba(180,210,255,0.3) 100%);
+  font-size: 0 !important;
   border-bottom: none !important;
-  border-radius: 4px;
   margin: 26px 0 0 !important;
-  padding: 14px 20px !important;
-  letter-spacing: 3px;
-  position: relative;
-  overflow: hidden;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  padding: 0 !important;
+  background: none !important;
 }
-.news-heading::before {
-  content: "";
-  position: absolute;
-  top: -30px; left: -20px;
-  width: 60px; height: 200px;
-  background: rgba(255,255,255,0.1);
-  transform: rotate(20deg);
-}
-.news-heading::after {
-  content: "";
-  position: absolute;
-  top: -30px; left: 30px;
-  width: 30px; height: 200px;
-  background: rgba(255,255,255,0.06);
-  transform: rotate(20deg);
+.news-heading::before, .news-heading::after { display: none; }
+.news-heading-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
 }
 .news-list {
   list-style: none;
