@@ -197,6 +197,40 @@
     });
     thumb.appendChild(fileInput);
 
+    // 左移動ボタン
+    var leftBtn = document.createElement("button");
+    leftBtn.className = "thumb-btn";
+    leftBtn.type = "button";
+    leftBtn.title = "左へ移動";
+    leftBtn.textContent = "◀";
+    leftBtn.disabled = idx === 0;
+    leftBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (idx === 0) return;
+      var prev = allSlides[idx - 1];
+      slideshowEl.insertBefore(slide, prev);
+      slideshowEl.dispatchEvent(new CustomEvent("slideshow-reinit"));
+      refresh();
+      markDirty();
+    });
+
+    // 右移動ボタン
+    var rightBtn = document.createElement("button");
+    rightBtn.className = "thumb-btn";
+    rightBtn.type = "button";
+    rightBtn.title = "右へ移動";
+    rightBtn.textContent = "▶";
+    rightBtn.disabled = idx === allSlides.length - 1;
+    rightBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (idx === allSlides.length - 1) return;
+      var next = allSlides[idx + 1];
+      slideshowEl.insertBefore(next, slide);
+      slideshowEl.dispatchEvent(new CustomEvent("slideshow-reinit"));
+      refresh();
+      markDirty();
+    });
+
     // 削除ボタン（1枚の場合は削除不可）
     var delBtn = document.createElement("button");
     delBtn.className = "thumb-btn";
@@ -215,6 +249,8 @@
       markDirty();
     });
 
+    overlay.appendChild(leftBtn);
+    overlay.appendChild(rightBtn);
     overlay.appendChild(changeBtn);
     overlay.appendChild(delBtn);
     thumb.appendChild(img);
