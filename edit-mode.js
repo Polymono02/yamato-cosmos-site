@@ -30,6 +30,10 @@
     // ニュース
     var newsList = document.getElementById("news-list");
     if (newsList) enableNewsEditing(newsList);
+
+    // 写真館ギャラリー
+    var galleryGrid = document.getElementById("gallery-grid");
+    if (galleryGrid) enableGalleryEditing(galleryGrid);
   }
 
   // ===== テキスト編集 =====
@@ -739,6 +743,178 @@
     });
   }
 
+  // ===== 写真館ギャラリー管理 =====
+
+  var L_PRINT_RATIO = 89 / 127; // L判縦（幅/高さ）
+
+  function enableGalleryEditing(grid) {
+    // 既存アイテムに管理ボタンを付ける
+    Array.from(grid.querySelectorAll(".gallery-item")).forEach(function (card) {
+      attachGalleryItemControls(card, grid);
+    });
+    addGalleryAddButton(grid);
+  }
+
+  function buildGalleryCard(item) {
+    var card = document.createElement("div");
+    card.className = "gallery-item";
+
+    var frame = document.createElement("div");
+    frame.className = "gallery-item-frame";
+
+    var img = document.createElement("img");
+    img.src = item.photo || "";
+    img.setAttribute("data-photo-path", item.photo || "");
+    img.alt = item.caption || "";
+
+    frame.appendChild(img);
+
+    var cap = document.createElement("div");
+    cap.className = "gallery-item-caption";
+    cap.textContent = item.caption || "";
+    cap.setAttribute("data-gallery-caption", item.caption || "");
+
+    card.appendChild(frame);
+    card.appendChild(cap);
+    return card;
+  }
+
+  function attachGalleryItemControls(card, grid) {
+    // 画像クリックで変更
+    var frame = card.querySelector(".gallery-item-frame");
+    var img = card.querySelector("img");
+    var cap = card.querySelector(".gallery-item-caption");
+
+    if (frame && !frame.querySelector(".ck-pencil")) {
+      var fileInput = makeFileInput(function (file) {
+        readAndUpload(file, function (newPath) {
+          img.src = newPath;
+          img.setAttribute("data-photo-path", newPath);
+          markDirty();
+        });
+      }, L_PRINT_RATIO);
+      var photoPencil = makePencilButton("写真を変更", function () { fileInput.click(); });
+      photoPencil.classList.add("ck-pencil-image");
+      frame.appendChild(photoPencil);
+      frame.appendChild(fileInput);
+    }
+
+    // キャプション編集
+    if (cap && !cap.querySelector(".ck-pencil")) {
+      attachFieldPencil(cap, "data-gallery-caption", false);
+    }
+
+    // 管理ボタン行（順番変更・削除）
+    if (!card.querySelector(".gallery-item-admin")) {
+      var adminRow = document.createElement("div");
+      adminRow.className = "gallery-item-admin";
+
+      var leftBtn = document.createElement("button");
+      leftBtn.type = "button";
+      leftBtn.textContent = "◀";
+      leftBtn.title = "左へ移動";
+      leftBtn.addEventListener("click", function () {
+        var prev = card.previousElementSibling;
+        if (prev && !prev.classList.contains("gallery-add-wrapper")) {
+          grid.insertBefore(card, prev);
+          refreshGalleryAdminButtons(grid);
+          markDirty();
+        }
+      });
+
+      var rightBtn = document.createElement("button");
+      rightBtn.type = "button";
+      rightBtn.textContent = "▶";
+      rightBtn.title = "右へ移動";
+      rightBtn.addEventListener("click", function () {
+        var next = card.nextElementSibling;
+        if (next && !next.classList.contains("gallery-add-wrapper")) {
+          grid.insertBefore(next, card);
+          refreshGalleryAdminButtons(grid);
+          markDirty();
+        }
+      });
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "✕ 削除";
+      delBtn.className = "gallery-del-btn";
+      delBtn.addEventListener("click", function () {
+        if (confirm("この写真を削除しますか？")) {
+          card.remove();
+          refreshGalleryAdminButtons(grid);
+          markDirty();
+        }
+      });
+
+      adminRow.appendChild(leftBtn);
+      adminRow.appendChild(rightBtn);
+      adminRow.appendChild(delBtn);
+      card.appendChild(adminRow);
+    }
+  }
+
+  function refreshGalleryAdminButtons(grid) {
+    var cards = Array.from(grid.querySelectorAll(".gallery-item"));
+    cards.forEach(function (card, idx) {
+      var btns = card.querySelectorAll(".gallery-item-admin button");
+      if (btns.length >= 2) {
+        btns[0].disabled = idx === 0;                  // ◀
+        btns[1].disabled = idx === cards.length - 1;  // ▶
+      }
+    });
+  }
+
+  function addGalleryAddButton(grid) {
+    var wrapper = document.createElement("div");
+    wrapper.className = "gallery-add-wrapper";
+    wrapper.style.cssText = "grid-column:1/-1;display:flex;justify-content:center;margin:8px 0;";
+
+    var addBtn = document.createElement("button");
+    addBtn.className = "ck-add-item";
+    addBtn.type = "button";
+    addBtn.textContent = "＋ 写真を追加";
+    addBtn.addEventListener("click", function () {
+      var fileInput = makeFileInput(function (file) {
+        readAndUpload(file, function (newPath) {
+          var card = buildGalleryCard({ photo: newPath, caption: "" });
+          grid.insertBefore(card, wrapper);
+          attachGalleryItemControls(card, grid);
+          refreshGalleryAdminButtons(grid);
+          // 空のプレースホルダーを消す
+          var empty = grid.querySelector(".gallery-empty");
+          if (empty) empty.remove();
+          markDirty();
+        });
+      }, L_PRINT_RATIO);
+      fileInput.click();
+    });
+
+    wrapper.appendChild(addBtn);
+    grid.appendChild(wrapper);
+  }
+
+  function collectGalleryItems(grid) {
+    return Array.from(grid.querySelectorAll(".gallery-item")).map(function (card) {
+      var img = card.querySelector("img");
+      var cap = card.querySelector(".gallery-item-caption");
+      var captionVal = "";
+      if (cap) {
+        captionVal = cap.getAttribute("data-gallery-caption");
+        if (captionVal === null) {
+          captionVal = Array.from(cap.childNodes)
+            .filter(function (n) { return n.nodeType === Node.TEXT_NODE; })
+            .map(function (n) { return n.textContent; })
+            .join("").trim();
+        }
+      }
+      return {
+        photo: (img && img.getAttribute("data-photo-path")) || "",
+        caption: captionVal || ""
+      };
+    });
+  }
+
   // ===== ニュース管理 =====
 
   var MAX_NEWS = 3;
@@ -1237,6 +1413,12 @@
         var newsList = document.getElementById("news-list");
         if (newsList) {
           contentData.news = collectNewsItems(newsList);
+        }
+
+        // 写真館ギャラリー
+        var galleryGrid = document.getElementById("gallery-grid");
+        if (galleryGrid) {
+          contentData.gallery = collectGalleryItems(galleryGrid);
         }
 
         return fetch("/.netlify/functions/save-content", {

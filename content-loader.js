@@ -56,6 +56,34 @@
         });
       }
 
+      // 写真館ギャラリー
+      var galleryGrid = document.getElementById("gallery-grid");
+      if (galleryGrid) {
+        galleryGrid.innerHTML = "";
+        var galleryItems = Array.isArray(data.gallery) ? data.gallery : [];
+        if (galleryItems.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "gallery-empty";
+          empty.textContent = "写真を準備中です。もうしばらくお待ちください。";
+          galleryGrid.appendChild(empty);
+        } else {
+          galleryItems.forEach(function (item) {
+            var card = document.createElement("div");
+            card.className = "gallery-item";
+            var img = document.createElement("img");
+            img.src = item.photo || "";
+            img.setAttribute("data-photo-path", item.photo || "");
+            img.alt = item.caption || "";
+            var cap = document.createElement("div");
+            cap.className = "gallery-item-caption";
+            cap.textContent = item.caption || "";
+            card.appendChild(img);
+            card.appendChild(cap);
+            galleryGrid.appendChild(card);
+          });
+        }
+      }
+
       // 設置事例ギャラリー
       function renderProductsGrid(gridId, items) {
         var grid = document.getElementById(gridId);
