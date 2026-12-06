@@ -582,10 +582,10 @@ p {
   font-style: italic;
   font-weight: 900;
   color: #fff !important;
-  background: linear-gradient(135deg, #0a1a6e 0%, #1a4aab 40%, #2d6dd4 70%, #1a4aab 100%);
+  background: linear-gradient(to right, #0a1a6e 0%, #1a4aab 30%, #4a7dd4 60%, rgba(180,210,255,0.3) 100%);
   border-bottom: none !important;
   border-radius: 4px;
-  margin: 26px -4px 0 !important;
+  margin: 26px 0 0 !important;
   padding: 14px 20px !important;
   letter-spacing: 3px;
   position: relative;
@@ -597,7 +597,7 @@ p {
   position: absolute;
   top: -30px; left: -20px;
   width: 60px; height: 200px;
-  background: rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.1);
   transform: rotate(20deg);
 }
 .news-heading::after {
@@ -605,7 +605,7 @@ p {
   position: absolute;
   top: -30px; left: 30px;
   width: 30px; height: 200px;
-  background: rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.06);
   transform: rotate(20deg);
 }
 .news-list {
