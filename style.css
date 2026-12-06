@@ -579,19 +579,19 @@ p {
 /* ===== ニュース ===== */
 .news-heading {
   font-size: 0 !important;
-  border-bottom: 2px solid #2a5cb8 !important;
   margin: 26px 0 0 !important;
   padding: 0 !important;
-  background: none !important;
-  line-height: 0;
+  height: 54px;
+  background-image: url('images/news-banner.webp');
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-position: left center;
+  background-color: transparent;
+  border-bottom: 2px solid #2060a0 !important;
+  box-sizing: border-box;
 }
 .news-heading::before, .news-heading::after { display: none; }
-.news-heading-img {
-  display: block;
-  width: auto;
-  height: 54px;
-  margin-bottom: -2px;
-}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 .news-list {
   list-style: none;
   margin: 0 0 24px;
