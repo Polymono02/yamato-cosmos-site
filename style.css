@@ -664,6 +664,7 @@ p {
 /* ===== ボタン ===== */
 .button-row {
   margin: 28px 0;
+  text-align: center;
 }
 
 a.contact-button {
