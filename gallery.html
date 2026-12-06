@@ -28,11 +28,11 @@
   flex-direction: column;
 }
 .gallery-item-frame {
+  aspect-ratio: 127 / 89;
   overflow: hidden;
   background: #e8edf5;
   position: relative;
   cursor: default;
-  line-height: 0;
 }
 /* 編集モード：クリックでクロップ */
 body.ck-edit-mode .gallery-item-frame {
@@ -56,7 +56,8 @@ body.ck-edit-mode .gallery-item-frame::after {
 body.ck-edit-mode .gallery-item-frame:hover::after { opacity: 1; }
 .gallery-item-frame img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
   display: block;
 }
 .gallery-item-caption {
