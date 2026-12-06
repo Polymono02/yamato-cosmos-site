@@ -37,6 +37,25 @@
         });
       }
 
+      // ニュース
+      var newsList = document.getElementById("news-list");
+      if (newsList && Array.isArray(data.news) && data.news.length > 0) {
+        newsList.innerHTML = "";
+        data.news.forEach(function (item) {
+          var li = document.createElement("li");
+          li.className = "news-item";
+          var date = document.createElement("span");
+          date.className = "news-date";
+          date.textContent = item.date;
+          var title = document.createElement("span");
+          title.className = "news-title";
+          title.textContent = item.title;
+          li.appendChild(date);
+          li.appendChild(title);
+          newsList.appendChild(li);
+        });
+      }
+
       // 設置事例ギャラリー
       function renderProductsGrid(gridId, items) {
         var grid = document.getElementById(gridId);
